@@ -181,6 +181,9 @@ func (s *SDK) Refresh(ctx context.Context) (bool, error) {
 	if !s.cache.IsStale(ctx) {
 		return false, nil
 	}
+	if err := s.cache.Clear(); err != nil {
+		return true, err
+	}
 	s.conn.ClearViews()
 	s.cache.ResetRemoteVersion()
 	s.cards = nil
