@@ -175,14 +175,16 @@ func (s *SDK) SQL(ctx context.Context, query string, params ...any) ([]map[strin
 	return s.conn.Execute(ctx, query, params...)
 }
 
-// Refresh checks for new MTGJSON data and resets internal state if stale.
+// Refresh re-checks the CDN for new MTGJSON data and resets internal state
+// if any cached file is stale. Stale files are re-downloaded individually the
+// next time they are needed (e.g. via EnsureViews or a query).
 // Returns true if data was stale and state was reset.
 func (s *SDK) Refresh(ctx context.Context) (bool, error) {
+	s.cache.ResetRemoteVersion()
 	if !s.cache.IsStale(ctx) {
 		return false, nil
 	}
 	s.conn.ClearViews()
-	s.cache.ResetRemoteVersion()
 	s.cards = nil
 	s.sets = nil
 	s.tokens = nil
